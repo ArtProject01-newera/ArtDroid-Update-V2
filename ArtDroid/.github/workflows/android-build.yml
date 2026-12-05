@@ -73,6 +73,18 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
+      - name: Verify APK Signing Scheme v2/v3
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          if [ -n "$APKSIGNER" ]; then
+            echo "Verifying Debug APK signature..."
+            "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/debug/*.apk
+            if [ "$HAS_KEYSTORE" = "true" ] && ls app/build/outputs/apk/release/*.apk >/dev/null 2>&1; then
+              echo "Verifying Release APK signature..."
+              "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/release/*.apk
+            fi
+          fi
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:

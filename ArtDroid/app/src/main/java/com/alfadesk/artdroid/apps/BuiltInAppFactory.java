@@ -98,7 +98,7 @@ public class BuiltInAppFactory {
         } else if ("recycle_bin".equals(key)) {
             return RecycleBinView.create(context, bridge);
         } else if ("app_installer".equals(key)) {
-            return AppInstallerView.create(context, bridge);
+            return AppInstallerView.create(context, bridge, initialFilePath);
         } else if ("task_manager".equals(key)) {
             return TaskManagerView.create(context, bridge);
         } else if ("browser".equals(key)) {

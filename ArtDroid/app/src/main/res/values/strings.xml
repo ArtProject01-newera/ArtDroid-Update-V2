@@ -356,4 +356,17 @@
     <string name="lbl_ai_testing">Testing connection to AI endpoint…</string>
     <string name="lbl_ai_clear_history">Clear AI Chat History</string>
     <string name="lbl_ai_clear_history_confirm">Delete all locally saved ArtDroid AI conversations on this device?</string>
+
+    <!-- APK Installer & Play Protect Compatibility -->
+    <string name="installer_scanning">Scanning storage for APK installers…</string>
+    <string name="installer_sources_allowed">Sources Allowed</string>
+    <string name="installer_sources_grant">Allow Source</string>
+    <string name="installer_sources_hint">Open Settings &gt; Install unknown apps to allow this installer</string>
+    <string name="installer_rescan">Rescan</string>
+    <string name="installer_found_count">%1$d APK package(s) scanned</string>
+    <string name="installer_empty_msg">No .apk files found in Internal Storage.\nDownload an APK or open one from File Explorer to inspect and install.</string>
+    <string name="installer_open_downloads">Open Downloads</string>
+    <string name="installer_btn_install">Install</string>
+    <string name="installer_btn_update">Update</string>
+    <string name="installer_play_protect_note">Installs use the official Android PackageInstaller API. Google Play Protect remains enabled to verify application safety.</string>
 </resources>

@@ -1092,6 +1092,8 @@ public class DesktopActivity extends AppCompatActivity implements
             launchBuiltInApp("pdf", path);
         } else if (lower.endsWith(".txt") || lower.endsWith(".md") || lower.endsWith(".json") || lower.endsWith(".xml") || lower.endsWith(".java") || lower.endsWith(".log")) {
             launchBuiltInApp("text_editor", path);
+        } else if (lower.endsWith(".apk")) {
+            launchBuiltInApp("app_installer", path);
         } else {
             new FileManager(this).openExternalFile(new File(path));
         }

@@ -1,8 +1,12 @@
 package com.alfadesk.artdroid;
 
+import android.content.pm.PackageInstaller;
+
 import com.alfadesk.artdroid.ai.AiApiClient;
 import com.alfadesk.artdroid.ai.AiCommandExecutor;
 import com.alfadesk.artdroid.apps.CalculatorView;
+import com.alfadesk.artdroid.installer.ApkInstallerManager;
+import com.alfadesk.artdroid.installer.ApkSecurityInspector;
 import com.alfadesk.artdroid.model.AiMessage;
 import com.alfadesk.artdroid.model.AiSession;
 import com.alfadesk.artdroid.model.AppEntry;
@@ -17,10 +21,16 @@ import com.alfadesk.artdroid.utils.ThemeHelper;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -345,5 +355,77 @@ public class ArtDroidUnitTest {
         );
         AppEntry found = AiCommandExecutor.findBestMatchingApp(sampleApps, "notes");
         assertEquals("Notes Studio", found != null ? found.label : "");
+    }
+
+    @Test
+    public void apkSecurityInspectorValidatesSignaturesIntegrityAndWarnings() throws Exception {
+        String digestA = ApkSecurityInspector.computeSha256Hex("cert-a".getBytes(StandardCharsets.UTF_8));
+        String digestB = ApkSecurityInspector.computeSha256Hex("cert-b".getBytes(StandardCharsets.UTF_8));
+        assertFalse(digestA.isEmpty());
+        assertNotEquals(digestA, digestB);
+        assertTrue(ApkSecurityInspector.doSignaturesMatch(Collections.singletonList(digestA), Arrays.asList(digestB, digestA)));
+        assertFalse(ApkSecurityInspector.doSignaturesMatch(Collections.singletonList(digestA), Collections.singletonList(digestB)));
+
+        List<String> cleanWarnings = ApkSecurityInspector.evaluateSecurityFindings(
+                new String[]{"android.permission.INTERNET"},
+                false, true, 35, false, true);
+        assertTrue(cleanWarnings.isEmpty());
+
+        List<String> riskyWarnings = ApkSecurityInspector.evaluateSecurityFindings(
+                new String[]{"android.permission.BIND_DEVICE_ADMIN", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.REQUEST_INSTALL_PACKAGES"},
+                true, false, 23, true, false);
+        assertTrue(riskyWarnings.size() >= 5);
+
+        assertEquals("Folder Downloads perangkat",
+                ApkSecurityInspector.deriveSourceLabel(new File("/storage/emulated/0/Download/sample.apk"), false));
+
+        File brokenFile = File.createTempFile("broken_test", ".apk");
+        File validZipMissingDex = File.createTempFile("nodex_test", ".apk");
+        File validZipStruct = File.createTempFile("struct_test", ".apk");
+        try {
+            try (FileOutputStream fos = new FileOutputStream(brokenFile)) {
+                fos.write("not a zip apk".getBytes(StandardCharsets.UTF_8));
+            }
+            assertFalse(ApkSecurityInspector.isZipIntegrityOk(brokenFile));
+            assertFalse(ApkSecurityInspector.hasApkSigningBlockV2(brokenFile));
+
+            try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(validZipMissingDex))) {
+                zos.putNextEntry(new ZipEntry("AndroidManifest.xml"));
+                zos.write(new byte[]{1, 2, 3, 4});
+                zos.closeEntry();
+            }
+            assertFalse(ApkSecurityInspector.isZipIntegrityOk(validZipMissingDex));
+
+            try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(validZipStruct))) {
+                zos.putNextEntry(new ZipEntry("AndroidManifest.xml"));
+                zos.write(new byte[]{1, 2, 3, 4});
+                zos.closeEntry();
+                zos.putNextEntry(new ZipEntry("classes.dex"));
+                zos.write(new byte[]{5, 6, 7, 8});
+                zos.closeEntry();
+            }
+            assertTrue(ApkSecurityInspector.isZipIntegrityOk(validZipStruct));
+            assertFalse(ApkSecurityInspector.hasApkSigningBlockV2(validZipStruct));
+        } finally {
+            brokenFile.delete();
+            validZipMissingDex.delete();
+            validZipStruct.delete();
+        }
+    }
+
+    @Test
+    public void apkInstallerManagerMapsSystemErrorCodesClearly() {
+        assertTrue(ApkInstallerManager.mapStatusCodeToUserMessage(PackageInstaller.STATUS_FAILURE_BLOCKED, "", false)
+                .contains("Play Protect"));
+        assertTrue(ApkInstallerManager.mapStatusCodeToUserMessage(PackageInstaller.STATUS_FAILURE_CONFLICT, "", false)
+                .toLowerCase().contains("signature"));
+        assertTrue(ApkInstallerManager.mapStatusCodeToUserMessage(PackageInstaller.STATUS_FAILURE_INCOMPATIBLE, "", false)
+                .toLowerCase().contains("kompatibel"));
+        assertTrue(ApkInstallerManager.mapStatusCodeToUserMessage(PackageInstaller.STATUS_FAILURE_INVALID, "", false)
+                .toLowerCase().contains("rusak"));
+        assertTrue(ApkInstallerManager.mapStatusCodeToUserMessage(PackageInstaller.STATUS_FAILURE_STORAGE, "", false)
+                .toLowerCase().contains("penyimpanan"));
+        assertTrue(ApkInstallerManager.mapStatusCodeToUserMessage(PackageInstaller.STATUS_SUCCESS, "", true)
+                .toLowerCase().contains("success"));
     }
 }

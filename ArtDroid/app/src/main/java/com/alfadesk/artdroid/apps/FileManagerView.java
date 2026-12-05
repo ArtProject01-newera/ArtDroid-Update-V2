@@ -381,6 +381,9 @@ public class FileManagerView {
             } else if (lower.endsWith(".txt") || lower.endsWith(".md") || lower.endsWith(".json") || lower.endsWith(".xml") || lower.endsWith(".java") || lower.endsWith(".log")) {
                 bridge.openFileInViewer("text_editor", path);
                 return;
+            } else if (lower.endsWith(".apk")) {
+                bridge.openFileInViewer("app_installer", path);
+                return;
             }
         }
         try {

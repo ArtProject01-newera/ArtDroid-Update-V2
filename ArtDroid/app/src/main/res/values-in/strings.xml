@@ -356,4 +356,17 @@
     <string name="lbl_ai_testing">Menguji koneksi ke endpoint AI…</string>
     <string name="lbl_ai_clear_history">Hapus Riwayat Chat AI</string>
     <string name="lbl_ai_clear_history_confirm">Hapus semua riwayat percakapan ArtDroid AI yang tersimpan lokal di perangkat ini?</string>
+
+    <!-- Pemasang APK & Kompatibilitas Play Protect -->
+    <string name="installer_scanning">Memindai file APK di penyimpanan…</string>
+    <string name="installer_sources_allowed">Sumber Diizinkan</string>
+    <string name="installer_sources_grant">Izinkan Sumber</string>
+    <string name="installer_sources_hint">Buka Pengaturan &gt; Instal aplikasi tidak dikenal untuk mengizinkan pemasangan</string>
+    <string name="installer_rescan">Pindai Ulang</string>
+    <string name="installer_found_count">%1$d paket APK dipindai</string>
+    <string name="installer_empty_msg">Tidak ada file .apk di Penyimpanan Internal.\nUnduh APK atau buka lewat File Explorer untuk diperiksa dan dipasang.</string>
+    <string name="installer_open_downloads">Buka Downloads</string>
+    <string name="installer_btn_install">Pasang</string>
+    <string name="installer_btn_update">Perbarui</string>
+    <string name="installer_play_protect_note">Pemasangan memakai Android PackageInstaller resmi. Google Play Protect tetap aktif memverifikasi keamanan aplikasi.</string>
 </resources>
