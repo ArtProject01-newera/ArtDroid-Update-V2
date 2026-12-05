@@ -151,7 +151,7 @@ public class AiAssistantController {
         adapter = new AiChatAdapter(new AiChatAdapter.Listener() {
             @Override
             public void onCopyMessage(AiMessage msg) {
-                ClipboardHelper.copyText(context, msg.text);
+                ClipboardHelper.getInstance().copyText(context, msg.text);
             }
 
             @Override
